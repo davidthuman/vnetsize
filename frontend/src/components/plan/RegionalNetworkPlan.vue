@@ -387,7 +387,7 @@ const planRegionalNetwork = () => {
                 </FloatLabel>
             </InputGroup>
         </div>
-        <div class="flex gap-8">
+        <div class="flex flex-col gap-8 md:flex-row">
             <!-- Number of Virtual Networks -->
             <div class="flex flex-col gap-5 w-min">
                 <div class="text-lg font-medium text-nowrap">Number of Virtual Networks</div>
@@ -407,7 +407,7 @@ const planRegionalNetwork = () => {
                 </InputGroup>
             </div>
         </div>
-        <div class="flex gap-8">
+        <div class="flex flex-col gap-8 md:flex-row">
             <!-- Number of Subnets per VNET -->
             <div class="flex flex-col gap-5 w-min">
                 <div class="text-lg font-medium text-nowrap">Number of Subnets per VNET</div>
