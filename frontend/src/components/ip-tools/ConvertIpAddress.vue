@@ -27,7 +27,7 @@ const ipAddressBinary = ref();
 
 const convertIpAddress = () => {
   ipAddressDecimal.value = parseIpV4Address(ipAddress.value);
-  ipAddressBinary.value = Number(parseIpV4Address(ipAddress.value)).toString(2);
+  ipAddressBinary.value = Number(parseIpV4Address(ipAddress.value)).toString(2).padStart(32, '0');
 }
 
 </script>

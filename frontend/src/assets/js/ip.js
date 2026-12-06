@@ -24,6 +24,19 @@ export function parseIpV4Address(ipAddress) {
   return number;
 }
 
+export function dottedToDecimal(ipAddress) {
+  return parseIpV4Address(ipAddress)
+}
+
+/**
+ * 
+ * @param {*} ipAddress 
+ * @returns 
+ */
+export function dottedToBinary(ipAddress) {
+  return Number(parseIpV4Address(ipAddress)).toString(2).padStart(32, '0');
+}
+
 /**
  * Returns an IP address in dotted-decimal format
  * @param {number} decimal IP address in decimal format
@@ -75,39 +88,61 @@ export function cidrToRange(ipAddress, cidr) {
 }
 
 /**
+ * 
+ * @param {*} ipAddress 
+ * @param {*} mask 
+ */
+export function cidrToRange2(ipAddress, mask) {
+
+  const ipAddressDecimal = BigInt(dottedToDecimal(ipAddress));
+ 
+  const bitsForMask = BigInt(32 - Number(mask.substring(1)));
+
+  let ipAddressDecimalStart = ipAddressDecimal >> bitsForMask;
+  ipAddressDecimalStart = ipAddressDecimalStart << bitsForMask;
+
+  const maskBinary = (1n << bitsForMask) - 1n;
+
+  let ipAddressDecimalEnd = ipAddressDecimalStart | maskBinary
+
+  const result = {
+    start: decimalToDotted(ipAddressDecimalStart),
+    end: decimalToDotted(ipAddressDecimalEnd),
+  }
+
+  return result;
+
+}
+
+/**
  * Returns a list of CIDRs that cover the given IP range
  * @param {string} start IP address in dotted-decimal format
  * @param {string} end IP address in dotted-decimal format
  * @returns {Array<string>} List of CIDRs
  */
 export function rangeToCidrs(start, end) {
-
-  const startDecimal = parseIpV4Address(start);
-  const endDecimal = parseIpV4Address(end);
-
-  const count = endDecimal - startDecimal + 1;
-
+  let current = BigInt(dottedToDecimal(start));
+  const last = BigInt(dottedToDecimal(end));
   const cidrs = [];
 
-  let currentIpAddressDecimal = startDecimal;
-  let remainder = count;
-
-  while (remainder != 0) {
-
-    const exponent = Math.floor(Math.log2(remainder));
-    const cidr = 32 - exponent;
-
-    const added = Math.pow(2, exponent);
-
-    cidrs.push(`${decimalToDotted(currentIpAddressDecimal)}/${cidr}`);
-
-    currentIpAddressDecimal += added
-    remainder -= added;
+  while (current <= last) {
+    // Grow the block from /32 while it stays aligned and inside the range.
+    let hostBits = 0n;
+    while (hostBits < 32n) {
+      const next = hostBits + 1n;
+      const aligned = (current & ((1n << next) - 1n)) === 0n;
+      const fits = current + (1n << next) - 1n <= last;
+      if (!aligned || !fits) break;
+      hostBits = next;
+    }
+    cidrs.push(`${decimalToDotted(current)}/${32n - hostBits}`);
+    current += 1n << hostBits;
   }
 
   return cidrs;
-
 }
+
+// 00000000000000001111111011111011
 
 export function countToMasks(count) {
 

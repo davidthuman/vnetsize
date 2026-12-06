@@ -2,7 +2,7 @@
 
 import { ref, computed, reactive } from 'vue';
 
-import { cidrToRange } from '@/assets/js/ip';
+import { cidrToRange2 } from '@/assets/js/ip';
 
 const ipAddressCidr = reactive({
   ipAddress: {
@@ -50,8 +50,7 @@ const ipAddressCidrStart = ref();
 const ipAddressCidrEnd = ref();
 
 const calculateIpAddressRange = () => {
-  ipAddressCidrStart.value = ipAddressCidr.ipAddress.value;
-  ipAddressCidrEnd.value = cidrToRange(ipAddressCidr.ipAddress.value, ipAddressCidr.cidr.value);
+  ({ start: ipAddressCidrStart.value, end: ipAddressCidrEnd.value } = cidrToRange2(ipAddressCidr.ipAddress.value, ipAddressCidr.cidr.value));
 }
 
 </script>
