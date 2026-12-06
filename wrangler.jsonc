@@ -1,0 +1,26 @@
+{
+  "$schema": "https://unpkg.com/wrangler@4.170.0/config-schema.json",
+  // Serves the Vite build (`npm run build` in ./frontend → ./frontend/dist)
+  // with Workers Static Assets. No Worker script: assets only.
+  "name": "vnetsize",
+  "compatibility_date": "2026-11-01",
+
+  "assets": {
+    "directory": "./frontend/dist"
+  },
+
+  // Cloudflare creates and manages the DNS records for these hostnames.
+  // Delete the existing A/AAAA/CNAME records for both names (pointing at
+  // Linode) before the first deploy, or attaching the domain will fail.
+  "routes": [
+    { "pattern": "vnetsize.com", "custom_domain": true },
+    { "pattern": "www.vnetsize.com", "custom_domain": true }
+  ],
+
+  // Lets you check a build at vnetsize.<subdomain>.workers.dev and on
+  // per-version preview URLs (`wrangler versions upload`) before cutover.
+  "workers_dev": true,
+  "preview_urls": true,
+
+  "observability": { "enabled": true }
+}

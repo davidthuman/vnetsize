@@ -30,22 +30,16 @@ https://primevue.org/tailwind/
 
 `npm i tailwindcss-primeui`
 
-## Server
+## Hosting
 
-https://techdocs.akamai.com/cloud-computing/docs/set-up-and-secure-a-compute-instance
+Served from Cloudflare Workers Static Assets (`wrangler.jsonc` at the repo root) on `vnetsize.com` and `www.vnetsize.com`.
 
-https://www.linode.com/docs/guides/installing-and-using-docker-on-ubuntu-and-debian/
+`.github/workflows/deploy.yml` builds `frontend/` and runs `wrangler deploy` on every push to `main` that touches the site. It needs the repository secrets `CLOUDFLARE_API_TOKEN` ("Edit Cloudflare Workers" template) and `CLOUDFLARE_ACCOUNT_ID`.
 
-docker stop vnetsize-nginx
+Local run of the production build:
 
-docker container rm vnetsize-nginx
+cd frontend && npm run build && cd .. && npx wrangler dev
 
-docker pull ghcr.io/davidthuman/vnetsize-nginx:latest
+Preview a build without touching the live site:
 
-docker container run --name vnetsize-nginx -p 80:80 -d ghcr.io/davidthuman/vnetsize-nginx:latest
-
-## Docker
-
-docker buildx build -t dmt-vnetsize-nginx . -f ./docker/nginx/Dockerfile
-
-docker run -p 80:80 -it dmt-vnetsize-nginx
+npx wrangler versions upload

@@ -1,6 +1,24 @@
 name: deploy
 
-on: workflow_dispatch
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'frontend/**'
+      - 'wrangler.jsonc'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  WRANGLER_VERSION: 4.170.0
 
 jobs:
 
@@ -10,26 +28,24 @@ jobs:
 
     steps:
 
-      - name: Pass
-        run: | 
-          echo "Pass"
+      - name: Checkout Repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Setup SSH
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build site
+        working-directory: frontend
         run: |
-          mkdir -p ~/.ssh/;
-          echo "$SSH_PRIVATE_KEY" > ~/.ssh/private.key;
-          sudo chmod 600 ~/.ssh/private.key;
-          ssh-keyscan "$SSH_HOST" > ~/.ssh/known_hosts;
+          npm ci
+          npm run build
+
+      - name: Deploy to Cloudflare Workers
+        run: npx --yes "wrangler@${WRANGLER_VERSION}" deploy
         env:
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          SSH_HOST: ${{ vars.SSH_IP_ADDRESS }}
-      
-      - name: Pull and Run Docker
-        run: |
-          ssh -i ~/.ssh/private.key $SSH_USERNAME@$SSH_HOST "docker stop vnetsize-nginx";
-          ssh -i ~/.ssh/private.key $SSH_USERNAME@$SSH_HOST "docker container rm vnetsize-nginx";
-          ssh -i ~/.ssh/private.key $SSH_USERNAME@$SSH_HOST "docker pull ghcr.io/davidthuman/vnetsize-nginx:latest";
-          ssh -i ~/.ssh/private.key $SSH_USERNAME@$SSH_HOST "docker container run --name vnetsize-nginx -p 80:80 -d ghcr.io/davidthuman/vnetsize-nginx:latest";
-        env:
-          SSH_USERNAME: ${{ vars.SSH_USERNAME }}
-          SSH_HOST: ${{ vars.SSH_IP_ADDRESS }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
