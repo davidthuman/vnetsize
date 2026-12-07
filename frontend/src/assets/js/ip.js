@@ -24,6 +24,16 @@ export function parseIpV4Address(ipAddress) {
   return number;
 }
 
+/**
+ * Returns whether a string is an IPv4 address in dotted-decimal format
+ * @param {string} ipAddress
+ * @returns {boolean}
+ */
+export function isValidIpV4Address(ipAddress) {
+  return typeof ipAddress === 'string'
+    && /^((25[0-5]|(2[0-4]|1\d|[1-9]|)\d)\.?\b){4}$/.test(ipAddress);
+}
+
 export function dottedToDecimal(ipAddress) {
   return parseIpV4Address(ipAddress)
 }

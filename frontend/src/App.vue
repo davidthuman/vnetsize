@@ -10,7 +10,7 @@
         <Tab value="0">Plan</Tab>
         <Tab value="1">IP Tools</Tab>
         <Tab value="2">Azure Services</Tab>
-        <Tab value="3">Vnet Table</Tab>
+        <Tab value="3">VNET Table</Tab>
       </TabList>
       <TabPanels>
         <TabPanel value="0">
